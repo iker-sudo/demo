@@ -10,8 +10,6 @@ import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
 import java.sql.PreparedStatement;
-import java.sql.Statement;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,7 +17,7 @@ import java.util.Optional;
 @Slf4j
 //Un Repository es un componente y a su vez un estereotipo de Spring
 //que forma parte de la 'capa de persistencia'.
-@Repository
+@Repository ("sqlImpl")
 public class ClienteDAOImpl implements ClienteDAO {
 
     @Autowired
@@ -64,7 +62,7 @@ public class ClienteDAOImpl implements ClienteDAO {
                 )
         );
 
-        log.info("Devueltos {} Registros ", listClientes.size());
+        //log.info("Devueltos {} Registros ", listClientes.size());
 
         log.debug("Devueltos {} clientes ", listClientes);
 
@@ -76,7 +74,6 @@ public class ClienteDAOImpl implements ClienteDAO {
     public Optional<Cliente> find(int id) {
         try {
             Cliente cliente = jdbcTemplate.queryForObject("""
-                            
                                         select * from cliente
                             where id=?
                             
@@ -101,12 +98,31 @@ public class ClienteDAOImpl implements ClienteDAO {
 
     @Override
     public void update(Cliente cliente) {
-
+       int rowsUpdated = jdbcTemplate.update("""
+        UPDATE cliente
+        SET  nombre = ?, 
+             apellido1 = ?,
+             apellido2 = ?,
+             ciudad = ?,
+             categoria = ?,
+        WHERE id = ?
+""",
+                cliente.getNombre(),
+                cliente.getApellido1(),
+                cliente.getApellido2(),
+                cliente.getCiudad(),
+                cliente.getCategoria(),
+                cliente.getId());
+        log.debug("filas actualizadas {} ", rowsUpdated);
     }
 
     @Override
     public void delete(int id) {
-
+        int rowsUpdated = jdbcTemplate.update("""
+        DELETE FROM cliente
+        WHERE id = ?
+""", id);
+        log.debug("filas actualizadas {} ", rowsUpdated);
     }
 }
 

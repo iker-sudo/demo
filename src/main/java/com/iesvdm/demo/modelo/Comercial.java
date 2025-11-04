@@ -1,7 +1,11 @@
 package com.iesvdm.demo.modelo;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 
+@AllArgsConstructor
+@Builder
 @Data
 public class Comercial {
     private int id;
