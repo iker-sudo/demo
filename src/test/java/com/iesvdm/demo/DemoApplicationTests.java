@@ -1,7 +1,9 @@
 package com.iesvdm.demo;
 
 import com.iesvdm.demo.dao.ClienteDAO;
+import com.iesvdm.demo.dao.ComercialDAO;
 import com.iesvdm.demo.modelo.Cliente;
+import com.iesvdm.demo.modelo.Comercial;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -17,6 +19,9 @@ class DemoApplicationTests {
 
     @Autowired
     private ClienteDAO clienteDAO;
+
+    @Autowired
+    private ComercialDAO comercialDAO;
 
 
     @Test
@@ -80,4 +85,56 @@ class DemoApplicationTests {
 
         Assertions.assertTrue(optionalClienteReal.isEmpty());
     }
+}
+
+    @Test
+void createComercialTest() {
+    Comercial comercial = Comercial.builder().nombre("Luis")
+            .apellido1("Martínez")
+            .apellido2("Sánchez")
+            .comision(5.0f)
+            .build();
+
+    comercialDAO.create(comercial);
+
+    System.out.println("Comercial creado con ID: " + comercial.getId());
+}
+
+    @Test
+    void updateComercialTest() {
+        Comercial comercial = Comercial.builder().nombre("Luis")
+                .apellido1("Martínez")
+                .apellido2("Sánchez")
+                .comision(5.0f)
+                .build();
+
+        comercialDAO.create(comercial);
+
+        comercial.setNombre("Carlos");
+
+        comercialDAO.update(comercial);
+
+        Optional<Comercial> optionalComercialReal = comercialDAO.find(comercial.getId());
+
+        if (optionalComercialReal.isPresent()) {
+            Assertions.assertEquals("Carlos", optionalComercialReal.get().getNombre());
+        } else {
+            Assertions.fail();
+        }
+    }
+@Test
+void deleteComercialTest() {
+    Comercial comercial = Comercial.builder().nombre("Ana")
+            .apellido1("García")
+            .apellido2("López")
+            .comision(15.5f)
+            .build();
+
+    comercialDAO.create(comercial);
+
+    comercialDAO.delete(comercial.getId());
+
+    Optional<Comercial> optionalComercialReal = comercialDAO.find(comercial.getId());
+
+    Assertions.assertTrue(optionalComercialReal.isEmpty());
 }
